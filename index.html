@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para mi amor ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rosa-pastel: #ffdeeb;
+            --rosa-oscuro: #ff85b2;
+            --glitter: #ffffff;
+        }
+
+        body {
+            margin: 0; padding: 0; height: 100vh;
+            background-color: var(--rosa-pastel);
+            background-image: 
+                radial-gradient(circle, var(--glitter) 1px, transparent 1px),
+                url("https://www.transparenttextures.com/patterns/heart.png");
+            background-size: 30px 30px, 150px 150px;
+            font-family: 'Dancing Script', cursive;
+            overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+            touch-action: none;
+        }
+
+        /* Capa de brillo animada */
+        body::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: transparent; pointer-events: none;
+            animation: glitterMove 15s infinite linear; opacity: 0.4; z-index: 1;
+        }
+
+        @keyframes glitterMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 500px 500px; }
+        }
+
+        #mensaje-central {
+            font-size: 2.8rem; color: #d81b60; text-align: center;
+            z-index: 5; pointer-events: none;
+            text-shadow: 2px 2px 0px white, -1px -1px 0px white;
+            padding: 20px; user-select: none;
+        }
+
+        .bubble {
+            position: absolute; background: white; padding: 12px 20px;
+            border-radius: 20px 20px 20px 5px;
+            font-family: 'Segoe UI', Helvetica, sans-serif;
+            font-size: 14px; color: #111;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            z-index: 10; animation: subirVuelo 5s ease-in forwards;
+            max-width: 200px; line-height: 1.4;
+        }
+
+        .bubble::after { content: " ✓✓"; color: #34b7f1; font-size: 11px; }
+
+        .item-flotante {
+            position: absolute; font-size: 45px; z-index: 9;
+            animation: subirVuelo 4s ease-out forwards;
+        }
+
+        @keyframes subirVuelo {
+            0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
+            10% { opacity: 1; transform: translateY(-20px) scale(1.1); }
+            100% { transform: translateY(-110vh) rotate(15deg) scale(1); opacity: 0; }
+        }
+
+        #musica-btn {
+            position: fixed; bottom: 30px; right: 30px;
+            background: white; border: 2px solid #ff85b2;
+            border-radius: 50%; width: 65px; height: 65px;
+            font-size: 30px; z-index: 100; cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body id="cuerpo">
+
+    <div id="mensaje-central">esto siento por vos amor</div>
+    <div id="player"></div>
+    <button id="musica-btn">🎵</button>
+
+    <script>
+        let contador = 0;
+        let modoFiesta = false;
+
+        const frases = [
+            "Te amo ❤️", "Sos mi vida 🥰", "Te necesito ✨", "Que hermosa que sos 😍", "Sos mi todo 🌹", "Me haces muy feliz 😊", "Te juro que te amo 💖", "Sos única ✨", "Sos el amor de mi vida 💘", "No puedo dejar de pensarte 💭", "Sos mi lugar seguro 🏠", "Amo tu sonrisa 😊", "Sos perfecta 💎", "Gracias por estar conmigo 🙏", "Te elegiría mil veces más ♾️", "Mi mundo es mejor con vos 🌍", "Sos mi sol en días grises ☀️", "Besarte es lo mejor del mundo 💋", "Sos mi tesoro 💎", "Sos la mujer más linda del mundo 🌸", "Amo todo de vos 🧸", "Sos mi sueño hecho realidad ✨", "Sos mi persona favorita 🥇", "Cada día te amo más 📈", "Sos pura magia ✨", "Te quiero para siempre 💍", "Sos mi alegría diaria 🌈", "Estar con vos es mi paz 🕊️", "Te amo hoy y siempre 💌", "Sos el motivo de mis sonrisas 😁",
+            "Sos mi luz 💡", "Adoro tus abrazos 🤗", "Sos mi mayor suerte 🍀", "Sos mi alma gemela 👩‍❤️‍👨", "Te amo de aquí a la luna 🌙", "Cada segundo con vos vale oro ⏳", "Sos mi mejor noticia 📰", "Amo caminar de tu mano 🤝", "Tu amor me hace fuerte 💪", "Sos mi refugio 🏰", "Me perdí en tu mirada 👀", "Sos mi debilidad perfecta 🍫", "A tu lado soy yo mismo 😎", "Sos mi inspiración 🎨", "Sos el regalo más lindo 🎁", "No hay nadie como vos ☝️", "Sos mi presente y mi futuro 🔮", "Tu voz es mi melodía favorita 🎶", "Me haces sentir especial ✨", "Sos mi mitad 🍎", "Te amo más que a nada 🌍", "Sos mi cable a tierra ⚡", "Amo nuestras risas 😂", "Sos mi fuego en invierno 🔥", "Sos mi frescura en verano 🍦", "Sos mi estrella guía ⭐", "Te amo infinitamente ♾️", "Sos mi pensamiento favorito 🧠", "Tu felicidad es la mía 😊", "Sos mi gran amor 🦁",
+            "Te amo con locura 🤪", "Sos mi princesa 👑", "Sos mi ángel 👼", "Te quiero a morir 💀❤️", "Sos mi otra mitad 🧩", "Mi vida comenzó con vos 🆕", "Sos mi canción preferida 🎧", "Amo tu perfume 🌸", "Sos mi apoyo incondicional 🤝", "Sos mi paz mental 🧘", "Te amo hasta el infinito 🚀", "Sos mi sueño despierto 💭", "Sos mi obra de arte 🖼️", "Adoro tu ternura 🧸", "Sos mi pedacito de cielo ☁️", "Sos mi calma en la tormenta ⛈️", "Amo cada detalle tuyo 🔍", "Sos mi orgullo 💖", "Sos mi motivación 🏃", "Te amo por cómo sos 👤", "Sos mi universo 🌌", "Amo despertar pensando en vos 🌅", "Sos mi poema favorito 📖", "Sos mi cuento de hadas 🧚", "Sos mi realidad favorita ✔️", "Te amo más que ayer 📅", "Sos mi corazón 🫀", "Sos mi todo y más ➕", "Sos mi destino 📍", "Amo perderme en vos 🌀",
+            "Eres increíble ✨", "Sos mi fortuna 💰", "Amo tu inteligencia 🧠", "Sos mi paz 🌊", "Sos mi mejor aventura 🗺️", "Te amo de mil formas 🌀", "Sos mi hogar 🏠", "Sos mi fuerza 🔋", "Adoro tu compañía 🥂", "Sos mi vida entera 🌏", "Sos mi sol de cada día ☀️", "Te amo sin límites 📏", "Sos mi deseo cumplido 🌠", "Sos mi equilibrio ⚖️", "Amo tu bondad ✨", "Sos mi tesoro escondido 🏴‍☠️", "Sos mi diamante 💎", "Te amo con el alma 👻", "Sos mi todo, mi siempre ♾️", "Sos mi razón de ser 🧠", "Amo tu valentía 💪", "Sos mi dulzura 🍭", "Sos mi pasión ❤️‍🔥", "Te amo locamente 🎡", "Sos mi compañera de vida 👯", "Sos mi suerte eterna 🎰", "Amo verte brillar ✨", "Sos mi refugio eterno 🛖", "Sos mi vida, te amo ❤️", "Sos mi estrella más brillante 🌟",
+            "Sos mi mundo entero 🗺️", "Te amo de aquí al sol ☀️", "Sos mi flor favorita 🌻", "Sos mi sueño cumplido 🧸", "Amo tu sentido del humor 🤡", "Sos mi alegría eterna 🎊", "Te amo más de lo que crees 💭", "Sos mi reina 👑", "Sos mi cielo estrellado 🌌", "Amo tu dulzura 🍯", "Sos mi vida, mi amor 💖", "Sos mi inspiración diaria ✍️", "Te amo hasta que el sol se apague ☀️", "Sos mi tesoro más grande 🏆", "Sos mi paz en el caos 🌪️", "Amo tu mirada profunda 👁️", "Sos mi sol de media noche 🌙", "Sos mi refugio del mundo 🌍", "Te amo con todas mis fuerzas 💪", "Sos mi razón para sonreír 😁", "Sos mi sueño real ☁️", "Amo tu risa contagiosa 😂", "Sos mi apoyo constante 🧱", "Sos mi gran tesoro 💎", "Te amo más que a mi vida ❤️", "Sos mi estrella fugaz 🌠", "Sos mi alma 🤍", "Amo cada momento con vos ⏳", "Sos mi regalo del cielo 👼", "Te amo infinitamente más ➕",
+            "Sos mi pasión 💘", "Sos mi esperanza 🕯️", "Amo tu forma de ser 🧩", "Sos mi única opción 🥇", "Sos mi amor eterno 💍", "Te amo cada día más 📈", "Sos mi luz al final del túnel 🔦", "Sos mi refugio del frío ❄️", "Amo tu generosidad 🤲", "Sos mi camino favorito 🛣️", "Sos mi sueño dorado ✨", "Te amo por siempre ♾️", "Sos mi vida, mi todo ❤️", "Sos mi gran amor real 🦁", "Amo tu espontaneidad ⚡", "Sos mi calma total 🧘", "Sos mi universo entero 🌌", "Te amo con toda mi alma ✨", "Sos mi motor 🏎️", "Sos mi verdad 💎", "Amo tu carisma ✨", "Sos mi luz de cada mañana 🌅", "Sos mi mejor momento ⏰", "Te amo profundamente 🌊", "Sos mi amor infinito ♾️", "Sos mi todo hoy 📅", "Amo tu paciencia 🕊️", "Sos mi mejor decisión ✅", "Sos mi amor secreto y público 🤫❤️", "Te amo por mil razones 🧮",
+            "Eres mi luz eterna 💡", "Sos mi sueño hecho vida ✨", "Amo tu coraje 🦁", "Sos mi paz interior 🧘", "Sos mi todo absoluto 💯", "Te amo con locura extrema 🎢", "Sos mi estrella personal ⭐", "Sos mi dulce favorita 🍬", "Amo tu risa de cristal 💎", "Sos mi amor sin fin ♾️", "Sos mi vida, lo sos todo 💖", "Sos mi razón de vivir 🧬", "Te amo cada segundo ⏱️", "Sos mi sol radiante ☀️", "Sos mi luna llena 🌕", "Amo tu calidez 🔥", "Sos mi amor verdadero 💘", "Sos mi hogar dulce hogar 🏡", "Te amo con cada latido 🫀", "Sos mi vida entera, te amo ❤️"
+        ];
+
+        const gatos = ["🐱", "🐈", "😸", "🐾", "😽"];
+        const perros = ["🐶", "🐕", "🐩", "🐕‍🦺", "🐾"];
+        const bebes = ["👶", "👼", "🍼", "🎀", "🧸"];
+
+        function interaccion(e) {
+            e.preventDefault();
+            const x = (e.clientX || (e.touches ? e.touches[0].clientX : 0));
+            const y = (e.clientY || (e.touches ? e.touches[0].clientY : 0));
+            
+            crearElemento(x, y);
+            contador++;
+
+            if (contador >= 100 && !modoFiesta) activarModoFiesta();
+        }
+
+        document.body.addEventListener('mousedown', interaccion);
+        document.body.addEventListener('touchstart', interaccion, {passive: false});
+
+        function crearElemento(x, y) {
+            const b = document.createElement('div');
+            b.className = 'bubble';
+            b.innerText = frases[Math.floor(Math.random() * frases.length)];
+            b.style.left = Math.min(window.innerWidth - 120, Math.max(10, x - 60)) + 'px';
+            b.style.top = y + 'px';
+            document.body.appendChild(b);
+
+            let emoji = "";
+            if (contador >= 10) emoji = gatos[Math.floor(Math.random() * gatos.length)];
+            if (contador >= 50) emoji = perros[Math.floor(Math.random() * perros.length)];
+            if (contador >= 100) emoji = bebes[Math.floor(Math.random() * bebes.length)];
+
+            if (emoji) {
+                const em = document.createElement('div');
+                em.className = 'item-flotante';
+                em.innerText = emoji;
+                em.style.left = (x + 30) + 'px';
+                em.style.top = (y - 40) + 'px';
+                document.body.appendChild(em);
+                setTimeout(() => em.remove(), 4000);
+            }
+            setTimeout(() => b.remove(), 5000);
+        }
+
+        function activarModoFiesta() {
+            modoFiesta = true;
+            document.body.style.background = "#ff85b2";
+            const msg = document.getElementById('mensaje-central');
+            msg.innerText = "¡TE AMO INFINITAMENTE!";
+            msg.style.fontSize = "3.5rem";
+            
+            setInterval(() => {
+                const c = document.createElement('div');
+                c.className = 'item-flotante';
+                c.innerText = ["❤️", "💖", "✨", "🔥", "🌸"][Math.floor(Math.random()*5)];
+                c.style.left = Math.random() * 90 + "vw";
+                c.style.top = "100vh";
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 3000);
+            }, 100);
+        }
+
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', { height: '0', width: '0', videoId: 'Yp7S-KkK0jE', playerVars: { 'autoplay': 0 } });
+        }
+        document.getElementById('musica-btn').onclick = function(e) {
+            e.stopPropagation();
+            if (player && player.getPlayerState() == 1) { player.pauseVideo(); this.innerText = "🎵"; }
+            else { player.playVideo(); this.innerText = "⏸️"; }
+        };
+    </script>
+</body>
+</html>
